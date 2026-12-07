@@ -1,78 +1,98 @@
-
 //selecting items
-const input = document.querySelector('.input-group input');
-const listGroup = document.querySelector('.list-group');
-const addBtn = document.querySelector('.add-btn');
-const counter = document.querySelector('.counter');
+const input = document.querySelector(".input-group input");
+const listGroup = document.querySelector(".list-group");
+const addBtn = document.querySelector(".add-btn");
+const counter = document.querySelector(".counter");
+const placeholder = document.getElementById('task-item1')
 
 //setting focus to input on page load/reload
 input.focus();
 
-//counter for tasks
-let count = 0;
-counter.textContent = count;
+//  Retrieving tasks if any saved tasks
+let tasks = JSON.parse(localStorage.getItem('tasks'))||[];
+let count = tasks.length
+counter.textContent = count //display counter as soon as page loads
 
-//Main function - function to add task, it takes the input, replaces the placeholder if still there, and calls the createTaskItem function and passes it the input as argument, while incrementing the counter when task is added
-function addTask() {
-    //assigning variable to store input
-    const taskText = input.value.trim();
-    //conditional to not create empty tasks
-    if (!taskText) return
-    //selecting the placeholder
-    const placeholder = document.getElementById('task-item1');
-    //conditional to remove placeholder if it exists
-    if (placeholder) placeholder.remove();
-    //invoking createTaskItem function to create taskItem and related elements, passing it the input as argument
-    createTaskItem(taskText);
-    //incrementing task counter
-    count++;
-    counter.textContent = count;
+// Displaying saved functions if any
+displayTasks()
 
-}
-
-//event listening to detect click on add button and enter in the input field
+// Adding tasks
 addBtn.addEventListener('click', addTask);
 input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') addTask();
+  if (e.key === 'Enter') addTask();
 })
 
-//function to create elements dynamically and create new task, empty input box and focus on input box
+
+
+// Display task function
+function displayTasks() {
+  if (tasks.length !== 0) {
+    if (placeholder) placeholder.remove()
+    tasks.forEach((task) => {
+      createTaskItem(task)
+    })
+  }
+}
+
+// Add task function
+function addTask(){
+  const taskText = input.value.trim();
+  if(!taskText) return
+  if (placeholder) placeholder.remove();
+  count = tasks.push(taskText);
+  saveTasks()
+  counter.textContent = count;
+  createTaskItem(taskText)
+  console.log(tasks)
+}
+
+// Function to save tasks
+function saveTasks(){
+  localStorage.setItem('tasks', JSON.stringify(tasks))
+}
+
+// Function to delete task
+function deleteTask(task){
+  const index = tasks.indexOf(task);
+  if (index !== -1) {
+    tasks.splice(index, 1);
+  }
+  saveTasks()
+  counter.textContent = tasks.length
+  input.focus()
+}
+
+// Function to create task item
 function createTaskItem(taskText) {
-    // creating elements
-    const taskItem = document.createElement('label');
-    taskItem.className = "task-item";
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    const taskParagraph = document.createElement('p');
-    taskParagraph.className = 'p';
-    taskParagraph.textContent = taskText; //inserting parameter
-    const deleteBtn = document.createElement('button');
-    deleteBtn.className = 'delete-btn';
-    deleteBtn.textContent = 'x';
-    //appending them
-    taskItem.appendChild(checkbox);
-    taskItem.appendChild(taskParagraph);
-    taskItem.appendChild(deleteBtn);
-    listGroup.appendChild(taskItem);
-    //setting input to blank
-    input.value = '';
-    //setting focus to input
-    input.focus();
-    //adding option to delete taskItem
-    deleteBtn.addEventListener('click', () => deleteTask(taskItem))
-}
+  const taskItem = document.createElement('label');
+  taskItem.className = 'task-item'
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  const taskParagraph = document.createElement('p');
+  taskParagraph.className = 'p'
+  taskParagraph.textContent = taskText;
+  const deleteBtn = document.createElement('button');
+  deleteBtn.className = 'delete-btn';
+  deleteBtn.textContent = 'x';
 
-//function to delete elements and decrement the counter
-function deleteTask(taskItem) {
-    taskItem.remove();
-    count--;
-    counter.textContent = count;
+  taskItem.appendChild(checkbox)
+  taskItem.appendChild(taskParagraph)
+  taskItem.appendChild(deleteBtn)
+  listGroup.appendChild(taskItem)
+
+  input.value = ' ';
+  input.focus();
+  // Deleting tasks
+  deleteBtn.addEventListener('click', () => {
+    deleteTask(taskText);
+    taskItem.remove()
+  })
 }
 
 
-//Themeing 
+//Themeing
 
-//selecting items 
+//selecting items
 const themeBtns = document.querySelectorAll('.theme-btn');
 const body = document.body;
 
